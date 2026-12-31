@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import axios from "axios";
+import { Modal } from "bootstrap";
 
 //API網址
 const apiUrl = import.meta.env.VITE_API_URL;
@@ -15,6 +16,11 @@ const products = ref([]);
 
 //產品細節
 const selectedProduct = ref(null);
+
+// 對應畫面上的 Modal 元素
+const modalRef = ref(null);
+//用來控制 Modal 的開關
+let productModal = null;
 
 // 登入表單資料
 const user = ref({ username: "", password: "" });
@@ -65,6 +71,11 @@ const deleteProduct = (id) => {
   }
 };
 
+//打開產品Modal
+const openModal = () => {
+  productModal.show();
+};
+
 //驗證登入post
 
 const checkLogin = () => {
@@ -86,6 +97,7 @@ const checkLogin = () => {
     });
 };
 onMounted(() => {
+  productModal = new Modal(modalRef.value);
   checkLogin();
 });
 </script>
@@ -96,6 +108,9 @@ onMounted(() => {
     <div class="row py-3">
       <div class="col-md-6">
         <h2>產品列表</h2>
+        <button @click="openModal" type="button" class="btn btn-success">
+          新增產品
+        </button>
         <table class="table table-hover mt-4">
           <thead>
             <tr>
@@ -213,6 +228,34 @@ onMounted(() => {
       </div>
     </div>
     <p class="mt-5 mb-3 text-muted">&copy; 2021~∞ - 六角學院</p>
+  </div>
+  <!-- 產品 Modal -->
+  <div ref="modalRef" class="modal fade" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <!-- 上方：標題 -->
+        <div class="modal-header">
+          <h5 class="modal-title">新增產品</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+          ></button>
+        </div>
+        <!-- 中間：表單 -->
+        <div class="modal-body">表單之後放這裡</div>
+        <!-- 下方：按鈕 -->
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            取消
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
