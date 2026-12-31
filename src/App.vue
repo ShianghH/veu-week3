@@ -50,6 +50,20 @@ const getProducts = () => {
       console.log(err.response?.data);
     });
 };
+//刪除產品DElETE
+const deleteProduct = (id) => {
+  if (confirm("確定要刪除嗎?")) {
+    axios
+      .delete(`${apiUrl}/api/${apiPath}/admin/product/${id}`)
+      .then(() => {
+        getProducts();
+      })
+      .catch((err) => {
+        console.log(err.response?.data);
+        alert("刪除失敗，請稍後再試");
+      });
+  }
+};
 
 //驗證登入post
 
@@ -90,6 +104,7 @@ onMounted(() => {
               <th width="120">售價</th>
               <th width="150">是否啟用</th>
               <th width="120">查看細節</th>
+              <th width="120">刪除</th>
             </tr>
           </thead>
           <tbody>
@@ -108,6 +123,11 @@ onMounted(() => {
                   class="btn btn-primary"
                 >
                   查看細節
+                </button>
+              </td>
+              <td width="120">
+                <button @click="deleteProduct(item.id)" class="btn btn-danger">
+                  刪除
                 </button>
               </td>
             </tr>
