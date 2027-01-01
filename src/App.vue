@@ -86,6 +86,7 @@ const deleteProduct = (id) => {
       .delete(`${apiUrl}/api/${apiPath}/admin/product/${id}`)
       .then(() => {
         getProducts();
+        selectedProduct.value = null;
       })
       .catch((err) => {
         console.log(err.response?.data);
@@ -129,6 +130,7 @@ const putProduct = () => {
     .then(() => {
       productModal.hide();
       getProducts();
+      selectedProduct.value = null;
     })
     .catch((err) => {
       console.log(err.response?.data);
