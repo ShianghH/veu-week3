@@ -22,7 +22,7 @@ const modalRef = ref(null);
 //用來控制 Modal 的開關
 let productModal = null;
 
-const tempProduct = ref({
+const emptyProduct = {
   title: "",
   category: "",
   origin_price: "",
@@ -32,6 +32,11 @@ const tempProduct = ref({
   content: "",
   is_enabled: 0,
   imageUrl: "",
+  imagesUrl: [],
+};
+
+const tempProduct = ref({
+  ...emptyProduct,
   imagesUrl: [],
 });
 
@@ -86,6 +91,7 @@ const deleteProduct = (id) => {
 
 //打開產品Modal
 const openModal = () => {
+  tempProduct.value = { ...emptyProduct, imagesUrl: [] };
   productModal.show();
 };
 //新增產品 Post
@@ -343,6 +349,31 @@ onMounted(() => {
               type="text"
               class="form-control"
             />
+          </div>
+          <div class="mb-3">
+            <p class="form-label">副圖網址</p>
+            <input
+              v-for="(url, index) in tempProduct.imagesUrl"
+              :key="index"
+              v-model="tempProduct.imagesUrl[index]"
+              type="text"
+              class="form-control mb-2"
+              placeholder="請輸入副圖網址"
+            />
+            <button
+              @click="tempProduct.imagesUrl.push('')"
+              type="button"
+              class="btn btn-outline-primary btn-sm me-2"
+            >
+              新增副圖
+            </button>
+            <button
+              @click="tempProduct.imagesUrl.pop()"
+              type="button"
+              class="btn btn-outline-danger btn-sm"
+            >
+              刪除最後一張
+            </button>
           </div>
           <div class="form-check mb-3">
             <input
