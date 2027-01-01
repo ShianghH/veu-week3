@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import axios from "axios";
 import { Modal } from "bootstrap";
 
@@ -38,6 +38,11 @@ const emptyProduct = {
 const tempProduct = ref({
   ...emptyProduct,
   imagesUrl: [],
+});
+
+//依照有沒有id 決定視窗標題
+const modalTitle = computed(() => {
+  return tempProduct.value.id ? "編輯產品" : "新增產品";
 });
 
 // 登入表單資料
@@ -94,6 +99,13 @@ const openModal = () => {
   tempProduct.value = { ...emptyProduct, imagesUrl: [] };
   productModal.show();
 };
+
+//編輯產品modal
+const openEditModal = (item) => {
+  tempProduct.value = { ...item, imagesUrl: [...(item.imagesUrl ?? [])] };
+  productModal.show();
+};
+
 //新增產品 Post
 const postProduct = () => {
   axios
@@ -105,6 +117,22 @@ const postProduct = () => {
     .catch((err) => {
       console.log(err.response?.data);
       alert("新增失敗，請確認欄位都有填寫");
+    });
+};
+
+//編輯產品 put
+const putProduct = () => {
+  axios
+    .put(`${apiUrl}/api/${apiPath}/admin/product/${tempProduct.value.id}`, {
+      data: tempProduct.value,
+    })
+    .then(() => {
+      productModal.hide();
+      getProducts();
+    })
+    .catch((err) => {
+      console.log(err.response?.data);
+      alert("編輯失敗，請確認欄位都有填寫");
     });
 };
 
@@ -152,6 +180,7 @@ onMounted(() => {
               <th width="150">是否啟用</th>
               <th width="120">查看細節</th>
               <th width="120">刪除</th>
+              <th width="120">編輯</th>
             </tr>
           </thead>
           <tbody>
@@ -161,7 +190,7 @@ onMounted(() => {
               <td width="120">{{ item.price }}</td>
               <td width="150">
                 <span v-if="item.is_enabled" class="text-success">啟用</span>
-                <span v-else>未啟用</span>
+                <span v-else class="text-danger">未啟用</span>
               </td>
               <td width="120">
                 <button
@@ -175,6 +204,15 @@ onMounted(() => {
               <td width="120">
                 <button @click="deleteProduct(item.id)" class="btn btn-danger">
                   刪除
+                </button>
+              </td>
+              <td width="120">
+                <button
+                  @click="openEditModal(item)"
+                  type="button"
+                  class="btn btn-warning"
+                >
+                  編輯
                 </button>
               </td>
             </tr>
@@ -267,7 +305,7 @@ onMounted(() => {
       <div class="modal-content">
         <!-- 上方：標題 -->
         <div class="modal-header">
-          <h5 class="modal-title">新增產品</h5>
+          <h5 class="modal-title">{{ modalTitle }}</h5>
           <button
             type="button"
             class="btn-close"
@@ -390,8 +428,21 @@ onMounted(() => {
 
         <!-- 下方：按鈕 -->
         <div class="modal-footer">
-          <button @click="postProduct" type="button" class="btn btn-primary">
-            確認
+          <button
+            v-if="tempProduct.id"
+            @click="putProduct"
+            type="button"
+            class="btn btn-primary"
+          >
+            儲存修改
+          </button>
+          <button
+            v-else
+            @click="postProduct"
+            type="button"
+            class="btn btn-primary"
+          >
+            確認新增
           </button>
           <button
             type="button"
