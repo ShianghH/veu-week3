@@ -22,6 +22,19 @@ const modalRef = ref(null);
 //用來控制 Modal 的開關
 let productModal = null;
 
+const tempProduct = ref({
+  title: "",
+  category: "",
+  origin_price: "",
+  price: "",
+  unit: "",
+  description: "",
+  content: "",
+  is_enabled: 0,
+  imageUrl: "",
+  imagesUrl: [],
+});
+
 // 登入表單資料
 const user = ref({ username: "", password: "" });
 
@@ -74,6 +87,19 @@ const deleteProduct = (id) => {
 //打開產品Modal
 const openModal = () => {
   productModal.show();
+};
+//新增產品 Post
+const postProduct = () => {
+  axios
+    .post(`${apiUrl}/api/${apiPath}/admin/product`, { data: tempProduct.value })
+    .then(() => {
+      productModal.hide();
+      getProducts();
+    })
+    .catch((err) => {
+      console.log(err.response?.data);
+      alert("新增失敗，請確認欄位都有填寫");
+    });
 };
 
 //驗證登入post
@@ -243,9 +269,99 @@ onMounted(() => {
           ></button>
         </div>
         <!-- 中間：表單 -->
-        <div class="modal-body">表單之後放這裡</div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="title" class="form-label">產品名稱</label>
+            <input
+              v-model="tempProduct.title"
+              id="title"
+              type="text"
+              class="form-control"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="category" class="form-label">分類</label>
+            <input
+              v-model="tempProduct.category"
+              id="category"
+              type="text"
+              class="form-control"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="origin_price" class="form-label">原價</label>
+            <input
+              v-model="tempProduct.origin_price"
+              id="origin_price"
+              type="number"
+              min="0"
+              class="form-control"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="price" class="form-label">售價</label>
+            <input
+              v-model="tempProduct.price"
+              id="price"
+              type="number"
+              class="form-control"
+              min="0"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="unit" class="form-label">單位</label>
+            <input
+              v-model="tempProduct.unit"
+              id="unit"
+              type="text"
+              class="form-control"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="description" class="form-label">產品描述</label>
+            <input
+              v-model="tempProduct.description"
+              id="description"
+              type="text"
+              class="form-control"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="content" class="form-label">產品內容</label>
+            <input
+              v-model="tempProduct.content"
+              id="content"
+              type="text"
+              class="form-control"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="imageUrl" class="form-label">圖片網址</label>
+            <input
+              v-model="tempProduct.imageUrl"
+              id="imageUrl"
+              type="text"
+              class="form-control"
+            />
+          </div>
+          <div class="form-check mb-3">
+            <input
+              v-model="tempProduct.is_enabled"
+              :true-value="1"
+              :false-value="0"
+              id="is_enabled"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <label for="is_enabled" class="form-check-label">是否啟用</label>
+          </div>
+        </div>
+
         <!-- 下方：按鈕 -->
         <div class="modal-footer">
+          <button @click="postProduct" type="button" class="btn btn-primary">
+            確認
+          </button>
           <button
             type="button"
             class="btn btn-secondary"
