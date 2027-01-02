@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import axios from "axios";
 import { Modal } from "bootstrap";
 
@@ -16,6 +16,13 @@ const products = ref([]);
 
 //產品細節
 const selectedProduct = ref(null);
+
+//列表更新時 右邊細節也更著更新
+watch(products, (newProducts) => {
+  if (!selectedProduct.value) return;
+  selectedProduct.value =
+    newProducts.find((item) => item.id === selectedProduct.value.id) ?? null;
+});
 
 // 對應畫面上的 Modal 元素
 const modalRef = ref(null);
@@ -86,7 +93,6 @@ const deleteProduct = (id) => {
       .delete(`${apiUrl}/api/${apiPath}/admin/product/${id}`)
       .then(() => {
         getProducts();
-        selectedProduct.value = null;
       })
       .catch((err) => {
         console.log(err.response?.data);
@@ -130,7 +136,6 @@ const putProduct = () => {
     .then(() => {
       productModal.hide();
       getProducts();
-      selectedProduct.value = null;
     })
     .catch((err) => {
       console.log(err.response?.data);
